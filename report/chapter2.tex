@@ -1,0 +1,35 @@
+\begin{center}
+    \section*{\fontsize{20}{20}\selectfont Chapter 2}
+\end{center}
+\vspace{10mm}
+\section{Literature Review}
+\subsection{Introduction}
+Human Pose Estimation (HPE) has become an important technology for analyzing human movement using camera-based approaches. Its applications have expanded across sports science, exercise monitoring, healthcare, rehabilitation, and human-computer interaction. Markerless pose-estimation systems can provide body landmark information without requiring wearable sensors or physical markers, making them attractive for practical movement-analysis applications. By representing the human body through a set of anatomical landmarks, these systems provide a structured representation that can be used to analyze body configuration and changes in movement over time.
+
+Recent frameworks such as OpenPose, MediaPipe Pose, and YOLO-based pose-estimation models have improved the accessibility of real-time human pose analysis. OpenPose introduced widely used multi-person 2D pose estimation approaches, while MediaPipe Pose provides a lightweight body landmark representation suitable for real-time applications. YOLO-based approaches have further supported efficient person and keypoint detection within a unified detection framework. These approaches have been applied to movement recognition, joint-angle estimation, exercise assessment, fall detection, gait analysis, and posture evaluation. However, their effectiveness can vary according to camera configuration, movement characteristics, occlusion, subject distance, computational requirements, and the selected evaluation methodology. In addition, pose estimation provides landmark information but does not by itself determine whether a movement is performed correctly or whether a posture satisfies a particular reference condition.
+
+This chapter reviews recent research related to human pose estimation and body movement analysis, with particular emphasis on pose-estimation architectures, landmark-based feature extraction, joint-angle estimation, movement recognition, posture evaluation, and real-time implementation. The reviewed studies are analyzed according to their methodologies, datasets, reported results, and limitations to identify common approaches and remaining challenges. Particular attention is given to how estimated landmarks are processed and converted into meaningful movement or posture information. The review also considers practical requirements of real-time systems, including robustness, computational efficiency, and evaluation reliability. The purpose of the review is to identify the technical and methodological gaps that motivate the development of the proposed BMRev framework.
+
+
+\input{Lit_Review}
+
+
+\subsection{Problem Analysis}
+The reviewed studies demonstrate that markerless human pose estimation has progressed considerably from basic keypoint detection toward movement classification, joint angle estimation, exercise monitoring, and real-time assessment. However, several limitations remain relevant to the development of a general-purpose body movement recognition and evaluation framework. These limitations include pose accuracy, environmental sensitivity, and differences in evaluation methods.
+
+First, many existing systems are designed for a specific movement, population, or application. Examples include fall detection, chair-based exercise, cycling posture, infant movement assessment, and sit-to-stand analysis. Although these systems demonstrate strong performance within their respective tasks, their specialization can limit their direct applicability to a broader range of body movements and postures.
+
+Second, pose-estimation accuracy remains sensitive to practical recording conditions. Previous studies have reported the effects of occlusion, camera-to-subject distance, movement amplitude, lighting, complex postures, and depth ambiguity. These factors are particularly important for single camera systems because the quality of the extracted landmarks directly affects subsequent joint angle and movement analysis.
+
+Third, pose estimation alone does not provide a complete movement-evaluation solution. Several studies successfully extract body landmarks or joint angles, but fewer integrate pose estimation, temporal preprocessing, movement recognition, reference-based comparison, posture evaluation, and real-time feedback into a single practical pipeline. The transition from raw pose landmarks to an interpretable movement or posture evaluation therefore remains an important system-level consideration.
+
+Fourth, validation approaches vary substantially between studies. Some investigations compare estimated joint angles against laboratory motion capture systems or radiographic measurements, while others evaluate classification accuracy using application-specific datasets. This variation makes direct comparison between systems difficult and highlights the importance of clearly defining both recognition and kinematic evaluation measures.
+
+Finally, there is a practical trade off between accuracy, computational complexity, and real-time operation. More complex architectures or multiple processing components can improve robustness but may also increase computational requirements. A practical system therefore needs to maintain sufficient pose estimation and evaluation quality while operating continuously on ordinary RGB video input.
+
+Based on these observations, the identified research gap is not the absence of individual pose estimation techniques, but the need for their systematic integration into an accessible body movement analysis pipeline. BMRev addresses this gap by combining YOLOv11-Pose for subject localization, MediaPipe Pose for 33-body landmark extraction, temporal landmark preprocessing, joint-angle and movement feature extraction, personalized or predefined reference comparison, movement recognition, posture evaluation, and real-time feedback within a single camera framework.
+
+\subsection{Summary}
+The literature reviewed in this chapter demonstrates the increasing capability of markerless human pose estimation for body movement analysis across sports, exercise, healthcare, rehabilitation, and related applications. Existing studies have established the usefulness of YOLO-based pose estimation, MediaPipe landmarks, joint-angle features, temporal models, and reference-based kinematic analysis. However, limitations remain in robustness under practical conditions, cross-user generalization, movement-dependent accuracy, validation consistency, computational efficiency, and integration of recognition with evaluation and feedback.
+
+These findings provide the basis for the BMRev framework presented in this project. Rather than introducing a new pose-estimation algorithm, BMRev integrates established pose estimation and computer-vision techniques into a unified single camera system for body movement recognition and posture evaluation. The following chapters describe the proposed methodology, implementation, and experimental evaluation of the framework.

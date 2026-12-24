@@ -1,0 +1,9 @@
+\begin{center}
+    \section*{Abstract}
+\end{center}
+Human movement recognition and posture evaluation are important applications of computer vision, but traditional approaches often require wearable sensors or specialized motion capture equipment. This project presents BMRev (Body Movement Recognition and Evaluation Framework), a single camera computer-vision framework for real-time human movement recognition and posture evaluation. The framework integrates OpenCV, YOLOv11-Pose, and MediaPipe Pose, using YOLOv11-Pose for subject localization and MediaPipe Pose for 33-landmark body representation. The extracted landmarks are temporally filtered and normalized before joint angles and movement related features are calculated and compared with predefined or personalized reference information. Joint-level deviations and activity specific weighting are used to determine movement and posture states, which are presented through real-time visual feedback with optional audio feedback. The framework is evaluated using recognition metrics, joint angle agreement where applicable, and real-time performance measures including FPS and processing latency. Overall, BMRev provides an accessible approach to real-time human movement recognition and posture evaluation using a single RGB camera.
+
+\vspace{10mm}
+
+\textit{\textbf{Keywords:} Human Pose Estimation, Movement Recognition, Posture Evaluation, Markerless Pose Estimation, Joint-Angle Analysis, Real-Time Feedback
+}

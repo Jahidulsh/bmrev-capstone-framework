@@ -1,0 +1,184 @@
+\begin{center}
+    \section*{\fontsize{20}{20}\selectfont Chapter 3}
+\end{center}
+\vspace{10mm}
+\section{Proposed Model}
+\subsection{Introduction}
+\label{subsec:methodology_introduction}
+
+BMRev is a vision-based body movement recognition and evaluation framework designed to analyze human movement and posture from a single RGB video stream. The framework integrates OpenCV for video acquisition and visualization, YOLOv11-Pose for subject detection and localization, and MediaPipe Pose for detailed body-landmark extraction. The extracted landmarks are subsequently processed through temporal filtering, visibility handling, and body centered normalization before being used for joint angle and movement feature extraction.
+
+The overall processing pipeline consists of six main stages: video acquisition, pose estimation and landmark extraction, landmark preprocessing, body feature extraction, movement and posture evaluation, and feedback generation. Figure \ref{fig:bmrev_architecture} presents the overall architecture of the proposed framework. The captured RGB video is first processed by YOLOv11-Pose to locate the subject, after which MediaPipe Pose provides a 33-landmark representation of the body. The landmarks are then filtered and normalized before joint angles and movement related features are calculated. These features are compared with predefined or personalized reference information to determine joint-level deviations and the corresponding movement or posture state. The resulting evaluation is presented through real-time visual feedback, with optional audio feedback where applicable.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1.0\textwidth]{figures/methodology.png}
+\caption{Overall architecture of BMRev body movement recognition and evaluation framework.}
+\label{fig:bmrev_architecture}
+\end{figure}
+
+The organization of these stages provides a common body landmark representation for movement recognition, posture evaluation, and feedback generation while maintaining the hardware simplicity of a single RGB camera. This integrated approach allows the processed pose information to be used consistently across different stages of movement analysis. It also provides a structured basis for evaluating the framework's recognition performance and real-time processing capability.
+
+
+\subsection{Dataset}
+\label{subsec:methodology_dataset}
+
+For the evaluation of body movement recognition and posture analysis, BMRev uses the Fitness Exercise Pose Classification dataset available through Kaggle. The dataset contains human exercise poses represented using body landmarks extracted with the MediaPipe framework. It includes 10 different physical poses derived from five exercises: push-up, pull-up, sit-up, jumping jack, and squat. The poses represent different terminal positions of the corresponding exercises and provide labeled body configurations suitable for pose-based classification and movement analysis \cite{kaggle_fitness_pose}.
+
+The dataset was constructed from approximately 500 exercise videos, from which representative frames were extracted. MediaPipe Pose was applied to these frames to obtain the 33 body landmarks used as the input representation. The resulting landmark data contain spatial information describing the configuration of the human body and can therefore be used to derive geometric features such as joint angles and relative body-segment configurations \cite{kaggle_fitness_pose}.
+
+The dataset is relevant to BMRev because its landmark representation is consistent with the body-pose representation used by the proposed framework. In particular, the availability of labeled exercise poses allows the movement recognition component to be evaluated using standard classification measures. The landmark representation can additionally be used to calculate joint-level geometric features for reference-based movement and posture evaluation.
+
+Although the original dataset provides pose landmarks extracted using MediaPipe, BMRev applies its own processing pipeline to the input representation, including landmark filtering, visibility handling, body centered normalization, joint-angle estimation, and reference-based evaluation. The dataset is therefore treated as an evaluation resource rather than as a replacement for the complete BMRev processing pipeline.
+
+
+\subsection{Implementation}
+The implementation integrates the individual processing stages into a continuous body movement analysis pipeline. Starting from RGB video acquisition, the system performs subject localization, body landmark extraction, temporal preprocessing, joint angle estimation, and reference-based movement and posture evaluation. The processed information is then used to generate real-time visual feedback and support movement recognition and posture assessment. This integrated implementation provides the foundation for evaluating BMRev in terms of recognition performance, joint-angle agreement, and real-time processing efficiency.
+
+\subsubsection{Video Acquisition}
+\label{subsec:video_acquisition}
+
+The system uses a single RGB webcam as the primary input device. Video is captured at a nominal resolution of $1280\times720$ pixels with a target frame rate of 30 frames per second. The camera is positioned approximately 1.5-2.5 m from the subject, depending on the movement being evaluated. The camera orientation is selected according to the dominant movement plane. Frontal views are used for movements requiring bilateral or frontal body information, while side views are preferred for sagittal-plane movements such as trunk, hip, and knee flexion.
+
+The use of a single RGB camera reduces the hardware requirements of the framework and allows movement analysis without wearable sensors or marker-based motion capture equipment. However, monocular visual estimation is affected by factors such as camera position, subject distance, occlusion, lighting, and movement amplitude. These factors can influence the accuracy and stability of the estimated body landmarks and the joint angles derived from them. Previous studies have similarly reported that camera configuration and movement characteristics can affect markerless joint-angle estimation accuracy \cite{murugan2025optimising}.
+
+
+\subsubsection{Human Pose Detection and Landmark Extraction}
+\label{subsec:landmark_detection}
+
+BMRev uses a sequential pose processing pipeline to identify the human subject and obtain the body landmarks required for movement and posture analysis. The RGB video frames acquired through OpenCV are first processed using YOLOv11-Pose to identify and localize the subject within the frame. The detected subject is then processed using MediaPipe Pose to obtain a detailed 33-landmark representation of the human body. In this arrangement, YOLOv11-Pose and MediaPipe Pose serve complementary roles within the overall pipeline rather than performing identical processing tasks.
+
+YOLOv11-Pose provides the initial person-level detection and pose estimation stage required to locate the subject in the incoming video frames. YOLO-based pose estimation has been widely investigated for efficient human keypoint detection, including single stage approaches that jointly estimate person locations and body keypoints \cite{maji2022yolo}. Within BMRev, the YOLOv11-Pose stage provides the subject localization required before the subsequent body-landmark extraction process. This organization allows the framework to focus the detailed landmark-processing stage on the detected human subject.
+
+MediaPipe Pose is subsequently used to obtain the detailed body representation required for movement and posture analysis. The pose model is based on the BlazePose architecture, which was developed for real-time human pose tracking and provides 33 body landmarks \cite{bazarevsky2020blazepose}. These landmarks cover the major anatomical regions required for body movement analysis, including the head, shoulders, elbows, wrists, hips, knees, and ankles, together with additional landmarks around the face, hands, and feet. In BMRev, the 33 landmarks are treated as a unified body representation and are used for subsequent body movement and posture analysis rather than for separate hand-gesture recognition.
+
+The 33-landmark configuration used by the MediaPipe Pose component is illustrated in Figure \ref{fig:blazepose_landmarks}. The landmark topology provides the anatomical points required to construct body segments and derive geometric movement features. For example, the shoulder, elbow, and wrist landmarks form the three points required to estimate the elbow angle, while the hip, knee, and ankle landmarks provide the corresponding configuration for knee-angle estimation. Similar landmark relationships can be used to obtain angles and movement features from other relevant body regions.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1.0\textwidth]{figures/blazepose_33_landmarks.png}
+\caption{The 33 body landmarks estimated by the BlazePose-based MediaPipe Pose model. \cite{dilanarvand_mediapipe}.}
+\label{fig:blazepose_landmarks}
+\end{figure}
+
+The extracted landmarks are represented by spatial coordinates together with visibility information. Where available, MediaPipe Pose also provides world coordinate landmarks that can support three dimensional body representation \cite{bazarevsky2020blazepose}. The resulting 33-point body representation forms the intermediate input to the subsequent landmark preprocessing, joint-angle estimation, movement recognition, and posture evaluation stages. This representation provides a consistent anatomical basis for the downstream analysis performed by BMRev.
+
+
+
+
+\subsubsection{Landmark Preprocessing}
+\label{subsec:landmark_preprocessing}
+
+The extracted body landmarks may contain frame-to-frame fluctuations caused by camera noise, changes in image conditions, and variations in pose estimation confidence. Such fluctuations can affect the stability of joint angle measurements and movement recognition when consecutive frames are analyzed directly. Therefore, a temporal preprocessing stage is applied before calculating movement features.
+
+BMRev uses the One Euro filter to reduce high frequency landmark jitter while maintaining responsiveness during movement. The One Euro filter is an adaptive low pass filter whose cutoff frequency changes according to the estimated movement speed. Lower movement speeds receive stronger smoothing, whereas faster movements are filtered less aggressively to reduce excessive lag \cite{casiez20121}.
+
+After temporal filtering, the body landmark coordinates are normalized with respect to the detected body configuration. The midpoint between the left and right hip landmarks is used as an anatomical reference, while body scale is used to reduce the effect of changes in the subject's distance from the camera. This normalization makes the subsequent movement measurements more dependent on relative body configuration than on absolute image position.
+
+Landmarks with insufficient visibility are excluded from the corresponding angle calculations. This reduces the influence of unreliable landmark locations caused by partial occlusion or temporary tracking loss on the movement evaluation stage.
+
+
+\subsubsection{Joint Angle Estimation}
+\label{subsec:joint_angle}
+
+Joint angles are used as the primary geometric features for evaluating body posture and movement. For each target joint, three body landmarks are selected: two landmarks representing the adjoining body segments and one landmark representing the joint itself. For example, the elbow angle is calculated using the shoulder, elbow, and wrist landmarks, while the knee angle is calculated using the hip, knee, and ankle landmarks. This approach provides a consistent geometric representation of joint configuration that can be compared across frames and against reference values.
+
+Figure \ref{fig:joint_angle} illustrates the geometric principle used to calculate a joint angle. The central point $B$ represents the joint, while $A$ and $C$ represent the two adjacent anatomical landmarks. The vectors extending from the joint toward the adjacent landmarks define the two body segments. The angle between these vectors represents the estimated joint angle.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.3\textwidth]{figures/joint.jpg}
+\caption{Geometric representation of joint-angle estimation from three body landmarks.}
+\label{fig:joint_angle}
+\end{figure}
+
+For three points $A$, $B$, and $C$, where $B$ represents the joint, the angle at the joint is calculated using the normalized dot product:
+
+\begin{equation}
+\theta =
+\cos^{-1}
+\left(
+\frac{(A-B)\cdot(C-B)}
+{|A-B||C-B|}
+\right).
+\label{eq:joint_angle}
+\end{equation}
+
+The resulting angle is converted from radians to degrees. The same procedure is applied to the body joints relevant to the movement being evaluated, including the shoulder, elbow, hip, knee, ankle, neck, and trunk regions.
+
+Where reliable three dimensional world landmarks are available, the angle calculation is performed using the corresponding 3D coordinates. For movements that are primarily planar, or where depth estimation is considered unreliable, the appropriate two-dimensional projection can be used. This distinction is relevant because monocular pose estimation can introduce errors that vary according to camera position, movement direction, and body configuration \cite{murugan2025optimising,akturk2026markerless}.
+
+
+\subsubsection{Movement and Posture Evaluation}
+\label{subsec:movement_evaluation}
+
+The processed joint angles and movement related features are used to evaluate the subject's body movement and posture. Rather than relying only on individual landmark coordinates, BMRev analyzes the joint configuration and its changes across consecutive video frames. This allows the framework to determine whether the subject is maintaining a target posture or performing a movement according to the corresponding reference pattern.
+
+The evaluation process uses reference information obtained during predefined reference sequences or personalized calibration. During calibration, the subject performs or maintains the target movement or posture, and the corresponding joint-angle characteristics are recorded as reference values. During subsequent assessment, the current joint-angle features are compared with the stored reference information. This comparison allows the framework to account for differences in individual body configuration while evaluating the subject against the selected movement or posture reference.
+
+Figure \ref{fig:movement_evaluation} illustrates the reference-based movement and posture evaluation process used by BMRev. The current joint-angle features are first compared with their corresponding reference values to determine joint-level deviations. These deviations are then combined using activity specific weights according to the relative importance of the selected joints. The resulting evaluation value is temporally smoothed to reduce the influence of short term fluctuations and is subsequently used to determine the current movement or posture state.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.40\textwidth]{figures/feedback.jpg}
+\caption{Reference-based movement and posture evaluation process in BMRev.}
+\label{fig:movement_evaluation}
+\end{figure}
+
+For each relevant joint $i$, the deviation between the current joint angle and its corresponding reference angle is calculated as:
+
+\begin{equation}
+d_i = |\theta_i-\theta_i^{ref}|.
+\label{eq:angle_deviation}
+\end{equation}
+
+where $\theta_i$ represents the current angle of joint $i$ and $\theta_i^{ref}$ represents the corresponding reference angle obtained during calibration or from the predefined reference data. A smaller deviation indicates closer agreement with the reference.
+
+The individual joint deviations are then combined using activity-specific weights to obtain the overall movement or posture deviation indicator:
+
+\begin{equation}
+R = \sum_{i=1}^{n} w_i d_i,
+\qquad
+\sum_{i=1}^{n} w_i=1.
+\label{eq:movement_score}
+\end{equation}
+
+where $w_i$ represents the relative importance assigned to joint $i$, $d_i$ is the corresponding joint-angle deviation, and $n$ is the number of joints considered for the selected movement or posture. The resulting value represents a project specific movement or posture deviation indicator rather than a clinically validated biomechanical risk score.
+
+The weighting scheme allows BMRev to adapt the evaluation to the characteristics of different movements and postures. For example, trunk and neck features can be assigned greater importance during seated posture assessment, whereas hip and knee features can receive greater weights during squat related movement evaluation. The reference values and joint weights can therefore be configured according to the movement or posture being assessed. This weighting helps prioritize the joints most relevant to each movement or posture.
+
+
+The calculated evaluation indicator is temporally smoothed to reduce the influence of short-lived fluctuations in the estimated landmarks and joint angles. The smoothed evaluation state is then used to determine the movement or posture status. The resulting status and relevant evaluation information are displayed through the real-time feedback interface, allowing the subject to receive immediate information about the detected movement or posture.
+
+
+
+\subsubsection{Real-Time System Integration}
+\label{subsec:system_integration}
+
+The individual components of BMRev are integrated into a single real-time processing pipeline implemented in Python. OpenCV provides the primary interface for video acquisition, frame processing, visualization, and display of the evaluation results. YOLOv11-Pose and MediaPipe Pose perform the sequential pose processing stages, while NumPy supports the numerical operations required for landmark processing, normalization, filtering, joint-angle calculation, and movement-feature extraction.
+
+For each incoming video frame, OpenCV captures the RGB image and passes it to the pose processing pipeline. YOLOv11-Pose first identifies and localizes the subject, after which MediaPipe Pose extracts the 33 body landmarks required for subsequent analysis. The extracted landmarks are then processed through temporal filtering and normalization to reduce landmark fluctuations and account for variations in body position and scale. The processed landmarks are subsequently used to calculate the relevant joint angles and movement-related features.
+
+The extracted features are passed to the movement and posture evaluation stage, where the current joint configuration is compared with the corresponding predefined or personalized reference information. Joint level deviations are calculated and combined according to the activity specific evaluation configuration. The resulting evaluation state is then temporally smoothed and used to determine the current movement or posture status.
+
+The evaluation results are returned to the OpenCV visualization interface, where the detected body skeleton, relevant joint information, movement or posture status, and evaluation information are displayed on the video stream. Where required, optional audio feedback can also be generated according to predefined movement or evaluation conditions. The complete processing cycle operates continuously on successive video frames, allowing BMRev to perform movement recognition and posture evaluation during live video acquisition without requiring a separate offline analysis stage. The practical real-time performance of the integrated pipeline is evaluated using processing latency and frames per second (FPS), as described in the Evaluation Protocol subsection.
+
+
+
+\subsubsection{Evaluation Protocol}
+\label{subsec:evaluation_protocol}
+
+The performance of BMRev is evaluated from both movement-recognition and real-time processing perspectives. These evaluation measures assess the ability of the framework to recognize movement and posture states while also measuring its practical suitability for continuous video processing. The evaluation therefore considers both recognition quality and system efficiency.
+
+For movement and posture evaluation, Accuracy, Precision, Recall, and F1-score are calculated when predefined movement or posture categories are compared against labeled reference data. A confusion matrix is additionally used to identify class-specific recognition errors.
+
+The real-time performance of the system is evaluated using processing latency and frames per second (FPS). Average frame-processing time is recorded during representative movement sequences. These measurements are used to determine whether the complete pose estimation and movement evaluation pipeline can operate at a practical real-time rate on the target hardware.
+
+Where independent reference measurements are available, the estimated joint angles are additionally compared with the reference measurements using Mean Absolute Error (MAE) and correlation analysis. Previous studies have compared markerless pose derived joint angles with motion capture or other reference measurements, demonstrating the importance of validating joint-angle estimation before using it for quantitative movement assessment \cite{hamilton2024comparison,akturk2026markerless}.
+
+
+\subsection{Summary}
+The BMRev methodology integrates single camera RGB video acquisition, YOLOv11-Pose-based subject localization, MediaPipe Pose-based 33-landmark body representation, temporal landmark preprocessing, joint angle and movement feature extraction, reference-based movement and posture evaluation, and real-time feedback into a unified processing framework. The captured video frames are converted into a structured body representation through sequential pose processing, after which the landmarks are filtered and normalized to provide more stable inputs for downstream analysis. Joint angles and movement-related features are then extracted and compared with predefined or personalized reference information to determine joint level deviations and the current movement or posture state. The complete pipeline operates continuously on successive video frames, enabling real-time visualization and feedback through the OpenCV interface. The framework is evaluated using movement-recognition metrics, joint-angle agreement where independent reference measurements are available, and real-time processing measures such as FPS and latency.
+
+\clearpage
+

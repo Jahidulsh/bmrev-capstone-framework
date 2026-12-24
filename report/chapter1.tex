@@ -1,0 +1,85 @@
+\begin{center}
+    \section*{\fontsize{20}{20}\selectfont Chapter 1}
+\end{center}
+\vspace{10mm}
+\section{Introduction}
+\subsection{Introduction}
+Human movement recognition and posture evaluation are important applications of computer vision in areas such as exercise monitoring, physical activity analysis, rehabilitation support, and interactive systems. Human Pose Estimation (HPE) represents the human body through anatomical landmarks extracted from images or video, enabling movement analysis without wearable sensors or marker-based motion-capture systems. Recent studies have demonstrated the use of pose estimation for movement assessment, classification, joint-angle analysis, and real-time feedback \cite{tharatipyakul2024deep}.
+
+Markerless pose estimation is particularly suitable for practical movement analysis because it can operate using conventional RGB cameras. YOLO-based pose estimation supports efficient person and keypoint detection \cite{maji2022yolo}, while BlazePose, which forms the basis of MediaPipe Pose, provides a 33-landmark representation for real-time human body tracking \cite{bazarevsky2020blazepose}. However, body landmarks alone are not sufficient for complete movement evaluation, as landmark estimates can be affected by temporal fluctuations, camera position, occlusion, lighting, and movement characteristics. Effective movement analysis therefore requires additional preprocessing, feature extraction, reference comparison, and evaluation methods.
+
+To address these requirements, BMRev (Body Movement Recognition and Evaluation Framework) integrates OpenCV, YOLOv11-Pose, and MediaPipe Pose within a single camera processing pipeline. The framework applies temporal landmark preprocessing, joint-angle estimation, reference-based comparison, movement recognition, posture evaluation, and real-time feedback to provide a practical approach to human movement analysis. The aim is to develop an accessible, real-time framework that converts body landmarks into meaningful movement and posture evaluations.
+
+
+\subsection{Problem Statement}
+Existing human movement analysis systems demonstrate the effectiveness of pose estimation for recognizing activities, measuring joint configurations, and assessing physical movement. Nevertheless, several challenges remain when developing an accessible and general movement evaluation framework. Pose-estimation accuracy can vary with camera configuration, occlusion, subject distance, movement amplitude, and body configuration. In addition, pose estimation and movement evaluation are often treated as separate stages, with individual studies focusing on specific activities or application areas rather than providing an integrated pipeline for body movement recognition and posture evaluation \cite{tharatipyakul2024deep}.
+
+Another challenge is the conversion of estimated body landmarks into interpretable movement information. Raw landmark coordinates are sensitive to changes in image position and body scale, while frame-to-frame estimation fluctuations can affect joint-angle calculations and movement decisions. Consequently, a movement evaluation system requires appropriate temporal filtering, normalization, geometric feature extraction, and reference-based comparison.
+
+The problem addressed by this research is therefore the development of a practical single-camera framework that can transform estimated body landmarks into meaningful movement and posture information while supporting real-time operation. The framework should combine reliable body landmark extraction with preprocessing, joint-angle analysis, reference comparison, movement recognition, posture evaluation, and feedback generation.
+
+
+
+\subsection{Problem Background}
+
+Traditional human movement analysis often uses wearable sensors or marker-based motion-capture systems, which require additional equipment and controlled environments. Markerless computer-vision methods provide a more accessible alternative by estimating body landmarks from images or video. Recent HPE methods, including YOLO-Pose, have improved the feasibility of efficient human pose detection and tracking \cite{maji2022yolo}. BlazePose, which forms the basis of MediaPipe Pose, provides a real-time body representation using 33 body landmarks \cite{bazarevsky2020blazepose}.
+
+However, accurate landmark detection alone is not sufficient for complete movement evaluation. Existing systems use mathematical, rule-based, and machine-learning approaches for movement assessment and feedback \cite{tharatipyakul2024deep}. Landmark quality may also be affected by camera position, occlusion, lighting, and movement characteristics, highlighting the need for appropriate preprocessing, feature extraction, reference comparison, and movement interpretation.
+
+BMRev addresses these requirements through an integrated processing pipeline that extracts and preprocesses body landmarks, calculates joint-angle and movement-related features, and compares them with predefined or personalized references. The resulting movement and posture states are presented through a real-time interface with optional audio feedback, providing an accessible approach to camera-based human movement analysis.
+
+
+
+
+\subsection{Research Objectives}
+The following research objectives are defined for the development and evaluation of BMRev:
+
+\begin{itemize}
+
+\item To develop a single-camera computer-vision framework, BMRev, for human body movement recognition and posture evaluation.
+
+\item To integrate YOLOv11-Pose and MediaPipe Pose with temporal filtering, visibility handling, and body-centered and scale normalization to obtain stable 33-landmark body representations.
+
+\item To extract joint-angle and movement related features and develop a reference-based evaluation mechanism using joint-level deviation and activity specific weighting for movement and posture assessment.
+
+\item To provide real-time visual and optional audio feedback and evaluate the framework using movement-recognition metrics, joint-angle agreement where applicable, and real-time performance measures such as FPS and processing latency.
+
+\end{itemize}
+
+\subsection{Motivation}
+The motivation for this research comes from the need for accessible approaches to human movement analysis that do not depend on specialized motion capture equipment or wearable sensors. A single RGB camera can provide a practical input source for applications in which users need immediate information about their movement or posture. The availability of real-time pose-estimation frameworks further supports the development of such systems.
+
+However, a useful movement-analysis system should provide more than a visual representation of detected body landmarks. It should transform the estimated body configuration into interpretable movement information and provide an evaluation that can be understood by the user. This motivates the integration of pose estimation, temporal preprocessing, joint-angle analysis, reference comparison, movement recognition, posture evaluation, and real-time feedback within a single framework.
+
+BMRev is therefore motivated by the goal of connecting established computer-vision and pose estimation techniques into a practical body movement analysis pipeline. The framework emphasizes accessibility, real-time operation, and interpretable body feature analysis while allowing reference information to be configured for different movement and posture evaluation scenarios.
+
+
+\subsection{Flow of Research}
+
+The research is conducted through a sequence of stages, beginning with the selection of the research topic and identification of the problem related to human movement recognition and posture evaluation. A comprehensive literature review is then conducted to examine existing approaches to human pose estimation, markerless movement analysis, joint-angle estimation, movement recognition, and real-time feedback. The limitations of existing approaches are analyzed to identify the research gap and define the requirements of the BMRev framework.
+
+Based on these findings, the dataset and system configuration are selected, followed by the design and implementation of the BMRev framework. The implemented system is subsequently evaluated using appropriate performance measures, and the obtained results are analyzed and discussed. Finally, the research findings are summarized and the overall conclusions and potential future work are presented. The major stages of the research process are illustrated in Figure \ref{fig:research_flow}.
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.40\textwidth]{figures/research_flow.jpg}
+\caption{Overall flow of the BMRev research and development process.}
+\label{fig:research_flow}
+\end{figure}
+
+
+\subsection{Significance of the Research}
+The significance of BMRev lies in integrating markerless pose estimation and body feature analysis into a single camera movement evaluation framework. By using an RGB camera instead of specialized motion capture hardware or wearable sensors, the framework reduces the hardware requirements for body movement analysis.
+
+The framework provides a structured approach for converting pose estimation output into interpretable movement information. Temporal filtering and normalization improve landmark consistency, while joint angle analysis provides geometrically meaningful features for evaluating body configuration. Reference-based comparison allows the system to evaluate movement and posture according to predefined or personalized movement characteristics.
+
+From a practical perspective, the framework can support applications involving exercise monitoring, movement training, interactive systems, and other non-clinical body movement analysis scenarios. The system is intended as a computer-vision-based evaluation framework and does not represent a clinically validated diagnostic or biomechanical assessment tool.
+
+
+\subsection{Thesis Organization}
+The remainder of this research is organized into several sections. Chapter 2 presents the literature review, covering existing human pose estimation, markerless movement analysis, joint-angle estimation, movement recognition, and feedback-based systems. The section also analyzes the limitations of existing approaches and identifies the research gap addressed by BMRev. Chapter 3 presents the methodology of the proposed framework. It describes the dataset, system implementation, pose estimation pipeline, landmark preprocessing, joint-angle calculation, movement and posture evaluation, real-time system integration, and evaluation protocol.
+
+
+\subsection{Summary}
+This section introduced BMRev and the research problem of developing an accessible framework for human movement recognition and posture evaluation. The objectives, motivation, significance, and contributions of the research were presented, along with the need for an integrated approach beyond pose estimation alone. BMRev combines pose estimation, landmark preprocessing, feature extraction, reference-based evaluation, and real-time feedback. The following sections review related research and describe the methodology used to implement and evaluate the framework.
