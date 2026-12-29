@@ -8,3 +8,15 @@
 *.blg
 *.synctex.gz
 .DS_Store
+
+# Python and downloaded models
+venv/
+.venv/
+__pycache__/
+*.pyc
+models/
+
+# Never upload videos or photos of people without asking them
+*.mp4
+*.avi
+*.mov

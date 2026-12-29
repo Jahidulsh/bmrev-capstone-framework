@@ -1,0 +1,32 @@
+{
+  "standing": {
+    "type": "hold",
+    "title": "Standing straight",
+    "view": "side or front",
+    "reference": {"trunk": 3, "neck": 10, "hip": 175, "knee": 176},
+    "weights": {"trunk": 0.35, "neck": 0.25, "hip": 0.2, "knee": 0.2},
+    "good": 9,
+    "fair": 16
+  },
+  "sitting": {
+    "type": "hold",
+    "title": "Sitting posture",
+    "view": "side",
+    "reference": {"trunk": 6, "neck": 12, "hip": 98},
+    "weights": {"trunk": 0.45, "neck": 0.4, "hip": 0.15},
+    "good": 9,
+    "fair": 16
+  },
+  "squat": {
+    "type": "reps",
+    "title": "Squat",
+    "view": "side",
+    "reference": {"knee": 90, "hip": 80, "trunk": 32},
+    "weights": {"knee": 0.45, "hip": 0.35, "trunk": 0.2},
+    "good": 12,
+    "fair": 22,
+    "count_joint": "knee",
+    "down_below": 125,
+    "up_above": 155
+  }
+}
