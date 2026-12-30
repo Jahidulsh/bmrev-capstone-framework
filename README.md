@@ -1,3 +1,5 @@
+<a href="https://jahidulsh.github.io/#bmrev"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/desk-dark.webp"><img src="docs/desk-light.webp" alt="A monitor with a figure doing a squat and the knee angle. An illustration, not output from the system" width="100%"></picture></a>
+
 # BMRev: Body Movement Recognition and Evaluation
 
 BMRev is designed to judge how well a person performs a movement, using one ordinary camera and no wearable sensors. It compares the person's joint angles with a reference movement and shows feedback on screen, with optional sound.
